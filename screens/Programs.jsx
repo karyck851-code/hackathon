@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { SvgXml } from 'react-native-svg';
@@ -18,6 +19,8 @@ function ArtworkLayer({ xml, left, top }) {
 }
 
 export default function Programs() {
+  const [saved, setSaved] = useState(false);
+
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
       <StatusBar style="light" />
@@ -62,12 +65,12 @@ export default function Programs() {
         </View>
 
         <View style={styles.actions}>
-          <View accessibilityLabel="Пропустить программу" style={styles.skipButton}>
+          <Pressable accessibilityLabel="Пропустить программу" onPress={() => setSaved(false)} style={styles.skipButton}>
             <Text style={styles.skipText}>×</Text>
-          </View>
-          <View style={styles.likeButton}>
-            <Text style={styles.likeText}>♥  Хочу сюда</Text>
-          </View>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => setSaved((value) => !value)} style={styles.likeButton}>
+            <Text style={styles.likeText}>{saved ? '✓  Сохранено' : '♥  Хочу сюда'}</Text>
+          </Pressable>
         </View>
         <Text style={styles.hint}>Свайп вправо — на шаг ближе к мечте</Text>
       </ScrollView>

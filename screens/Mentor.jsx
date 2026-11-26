@@ -1,4 +1,5 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import BottomTabs from '../src/components/BottomTabs';
@@ -6,6 +7,16 @@ import BottomTabs from '../src/components/BottomTabs';
 const suggestions = ['Доп. баллы', 'Общага', 'Экзамены'];
 
 export default function Mentor() {
+  const [message, setMessage] = useState('');
+  const [sentMessages, setSentMessages] = useState(/** @type {string[]} */ ([]));
+
+  const sendMessage = (value = message) => {
+    const next = value.trim();
+    if (!next) return;
+    setSentMessages((items) => [...items, next]);
+    setMessage('');
+  };
+
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
       <StatusBar style="light" />
@@ -31,26 +42,35 @@ export default function Mentor() {
             <Advice number="03">Личный проект — то,{ '\n' }что по-настоящему твое.</Advice>
             <Text style={styles.disclaimer}>Сверь требования на сайте вуза —{ '\n' }они могут отличаться.</Text>
           </View>
+          {sentMessages.map((item, index) => (
+            <View key={`${index}-${item}`} style={styles.userMessage}>
+              <Text style={styles.userMessageText}>{item}</Text>
+            </View>
+          ))}
         </ScrollView>
 
         <View style={styles.composer}>
           <View style={styles.suggestions}>
             {suggestions.map((item) => (
-              <View key={item} style={styles.suggestion}>
+              <Pressable key={item} onPress={() => setMessage(item)} style={styles.suggestion}>
                 <Text style={styles.suggestionText}>{item}</Text>
-              </View>
+              </Pressable>
             ))}
           </View>
           <View style={styles.inputRow}>
             <TextInput
               accessibilityLabel="Сообщение ИИ-ментору"
+              value={message}
+              onChangeText={setMessage}
               placeholder="Спроси о поступлении..."
               placeholderTextColor="#a1a1aa"
+              returnKeyType="send"
+              onSubmitEditing={() => sendMessage()}
               style={styles.input}
             />
-            <View accessibilityLabel="Отправить сообщение" style={styles.sendButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Отправить сообщение" onPress={() => sendMessage()} style={styles.sendButton}>
               <Text style={styles.sendArrow}>↑</Text>
-            </View>
+            </Pressable>
           </View>
         </View>
       </KeyboardAvoidingView>

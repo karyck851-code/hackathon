@@ -1,10 +1,32 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
 const audiences = ['Школьники · интерес к дизайну', 'Студенты СПО · интерес к дизайну', 'Все абитуриенты'];
 
 export default function AdmissionDashboard() {
+  const [consent, setConsent] = useState(false);
+  const [audience, setAudience] = useState(audiences[0]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  const prepareMailing = () => {
+    if (consent) {
+      setSent(true);
+      return;
+    }
+
+    Alert.alert(
+      'Согласие на обработку данных',
+      'Для запуска рассылки нужно согласие абитуриентов на обработку персональных данных.',
+      [
+        { text: 'Отмена', style: 'cancel' },
+        { text: 'Согласен', onPress: () => setConsent(true) },
+      ],
+    );
+  };
+
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
       <StatusBar style="light" />
@@ -49,13 +71,22 @@ export default function AdmissionDashboard() {
         <View style={styles.mailCard}>
           <Text style={styles.mailTitle}>Умная рассылка</Text>
           <Text style={styles.mailCopy}>Доступно только с согласием{ '\n' }на обработку персональных данных.</Text>
-          <View style={styles.selectButton}>
-            <Text numberOfLines={1} style={styles.selectText}>{audiences[0]}</Text>
-            <Text style={styles.chevron}>⌄</Text>
-          </View>
-          <View style={styles.sendButton}>
-            <Text style={styles.sendText}>ЗАПУСТИТЬ РАССЫЛКУ</Text>
-          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Выбрать аудиторию" onPress={() => setMenuOpen((value) => !value)} style={styles.selectButton}>
+            <Text numberOfLines={1} style={styles.selectText}>{audience}</Text>
+            <Text style={styles.chevron}>{menuOpen ? '⌃' : '⌄'}</Text>
+          </Pressable>
+          {menuOpen && (
+            <View style={styles.options}>
+              {audiences.map((option) => (
+                <Pressable key={option} onPress={() => { setAudience(option); setMenuOpen(false); setSent(false); }} style={styles.option}>
+                  <Text style={styles.optionText}>{option}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          <Pressable onPress={prepareMailing} style={styles.sendButton}>
+            <Text style={styles.sendText}>{sent ? 'РАССЫЛКА ПОДГОТОВЛЕНА' : 'ЗАПУСТИТЬ РАССЫЛКУ'}</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>

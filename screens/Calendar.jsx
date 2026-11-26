@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import BottomTabs from '../src/components/BottomTabs';
@@ -6,6 +7,11 @@ import BottomTabs from '../src/components/BottomTabs';
 const filters = ['Все', 'Олимпиады', 'Дедлайны'];
 
 export default function Calendar() {
+  const [filter, setFilter] = useState('Все');
+  const [registered, setRegistered] = useState(false);
+  const showOlympiad = filter === 'Все' || filter === 'Олимпиады';
+  const showOpenDay = filter === 'Все';
+
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
       <StatusBar style="light" />
@@ -16,37 +22,51 @@ export default function Calendar() {
         </View>
 
         <View style={styles.filters}>
-          {filters.map((item) => (
-            <View key={item} style={[styles.filter, item === 'Все' && styles.filterSelected]}>
-              <Text style={[styles.filterText, item === 'Все' && styles.filterTextSelected]}>{item}</Text>
-            </View>
-          ))}
+          {filters.map((item) => {
+            const selected = filter === item;
+            return (
+              <Pressable key={item} onPress={() => setFilter(item)} style={[styles.filter, selected && styles.filterSelected]}>
+                <Text style={[styles.filterText, selected && styles.filterTextSelected]}>{item}</Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         <View style={styles.monthRow}>
           <Text style={styles.month}>МАЙ</Text>
-          <Text style={styles.eventCount}>02 СОБЫТИЯ</Text>
+          <Text style={styles.eventCount}>{showOlympiad && showOpenDay ? '02' : showOlympiad || showOpenDay ? '01' : '00'} СОБЫТИЯ</Text>
         </View>
 
         <View style={styles.events}>
-          <View style={styles.eventCard}>
+          {showOlympiad && (
+            <View style={styles.eventCard}>
               <View style={styles.dateAndBonus}>
                 <View style={styles.dateRow}><Text style={styles.dateNumber}>15</Text><Text style={styles.monthSmall}>МАЯ</Text></View>
                 <Text style={styles.bonus}>+10 баллов</Text>
               </View>
               <Text style={styles.eventTitle}>Олимпиада{ '\n' }Арт-Прорыв</Text>
               <Text style={styles.description}>Онлайн · для 10–11 классов</Text>
-              <View style={styles.registerButton}>
-                <Text style={styles.registerText}>Записаться  ↗</Text>
-              </View>
-          </View>
+              <Pressable onPress={() => setRegistered((value) => !value)} style={[styles.registerButton, registered && styles.registeredButton]}>
+                <Text style={styles.registerText}>{registered ? '✓  Вы записаны' : 'Записаться  ↗'}</Text>
+              </Pressable>
+            </View>
+          )}
 
-          <View style={styles.eventCard}>
+          {showOpenDay && (
+            <View style={styles.eventCard}>
               <View style={styles.dateRow}><Text style={styles.dateNumber}>22</Text><Text style={styles.monthSmall}>МАЯ</Text></View>
               <Text style={styles.openDayTitle}>День открытых дверей</Text>
               <Text style={styles.description}>Кампус вуза · 12:00</Text>
               <View style={styles.goingBadge}><Text style={styles.goingText}>✓  Вы идете</Text></View>
-          </View>
+            </View>
+          )}
+
+          {!showOlympiad && !showOpenDay && (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyTitle}>Пока нет дедлайнов</Text>
+              <Text style={styles.emptyText}>Новые важные даты появятся здесь.</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.reminder}>
@@ -84,6 +104,7 @@ const styles = StyleSheet.create({
   openDayTitle: { color: '#fff', fontSize: 19, lineHeight: 25, fontWeight: '700' },
   description: { color: '#a1a1aa', fontSize: 11, lineHeight: 14 },
   registerButton: { height: 44, borderRadius: 6, backgroundColor: '#7ae4ff', borderRightWidth: 4, borderBottomWidth: 4, borderColor: '#104db5', alignItems: 'center', justifyContent: 'center' },
+  registeredButton: { backgroundColor: '#558200', borderColor: '#558200' },
   registerText: { color: '#121214', fontSize: 12, fontWeight: '700' },
   goingBadge: { height: 30, backgroundColor: '#558200', justifyContent: 'center', paddingHorizontal: 8 },
   goingText: { color: '#fff', fontSize: 12, fontWeight: '700' },
