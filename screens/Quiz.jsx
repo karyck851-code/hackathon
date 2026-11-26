@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
+import { router } from 'expo-router';
 import { 
   StyleSheet, 
   Text, 
   View, 
   SafeAreaView, 
   TouchableOpacity, 
-  StatusBar,
   Dimensions
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
 const { width } = Dimensions.get('window');
 
@@ -52,13 +53,13 @@ export default function Quiz() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
+      <StatusBar style="light" />
       
       <View style={styles.content}>
         
         {/* --- HEADER --- */}
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton}>
+          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             {/* Рисуем стрелку влево через символ */}
             <Text style={styles.backArrow}>←</Text> 
             <Text style={styles.backText}>НАЗАД</Text>
@@ -124,7 +125,7 @@ export default function Quiz() {
         <View style={{ flex: 1 }} />
 
         {/* --- BOTTOM BUTTON --- */}
-        <TouchableOpacity style={styles.nextButton}>
+        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/programs')}>
           <Text style={styles.nextButtonText}>ДАЛЕЕ</Text>
           {/* Рисуем стрелку вправо через символ */}
           <Text style={styles.nextButtonArrow}>→</Text>

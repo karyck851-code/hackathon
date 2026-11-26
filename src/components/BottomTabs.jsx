@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { SvgXml } from 'react-native-svg';
 import {
   svgCalendarActiveIcon,
@@ -21,18 +22,19 @@ export default function BottomTabs({ active }) {
       {tabs.map((tab) => {
         const selected = tab.key === active;
         return (
-          <View
+          <Pressable
             key={tab.key}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             accessibilityLabel={tab.label}
+            onPress={() => router.replace(tab.route)}
             style={styles.tab}
           >
             <View style={styles.iconSlot}>
               <SvgXml xml={selected ? tab.activeIcon || tab.icon : tab.icon} />
             </View>
             <Text style={[styles.label, selected && styles.selectedLabel]}>{tab.label}</Text>
-          </View>
+          </Pressable>
         );
       })}
     </View>

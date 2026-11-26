@@ -1,6 +1,8 @@
 import { View, Text, TouchableOpacity, TextInput, Image } from 'react-native';
 import { useState } from 'react';
 import Checkbox from 'expo-checkbox';
+import { router } from 'expo-router';
+import gosServIcon from '../assets/gos_serv.png';
 
 
 let Auth = () => {
@@ -13,7 +15,6 @@ let Auth = () => {
 			backgroundColor:'#000',
 			flex:1,
 			paddingTop:60,
-			fontBold:'bold',
 		}}>
 			
 
@@ -33,12 +34,13 @@ let Auth = () => {
 
 				<TouchableOpacity
 					style={{
-						bbackgroundColor:userMode == 'schoolar' ? '#0D3D8F' : '#afafaf' ,
+						backgroundColor:userMode == 'schoolar' ? '#0D3D8F' : '#afafaf' ,
 						justifyContent:'center',
 						alignItems:'center',
 						padding:10,
 						borderRadius:8,
 					}}
+					onPress={() => router.push('/pc')}
 				>
 
 					<Text style={{
@@ -208,7 +210,7 @@ let Auth = () => {
 						ВОЙТИ ЧЕРЕЗ
 					</Text>
 					<Image
-						source={require('../assets/gos_serv.png')}
+						 source={gosServIcon}
 						style={{
 							top:2,
 						}}
@@ -224,6 +226,7 @@ let Auth = () => {
 						alignItems:'center',
 						borderRadius:8,
 					}}
+					onPress={() => router.push('/quiz')}
 				>
 					<Text style={{
 						fontWeight:'bold',
