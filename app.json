@@ -3,6 +3,11 @@
     "name": "hackathon",
     "slug": "hackathon",
     "version": "1.0.0",
+    "scheme": "artefact",
+    "plugins": [
+      "expo-router",
+      "expo-status-bar"
+    ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
