@@ -1,76 +1,132 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import BottomTabs from '../src/components/BottomTabs';
+import Text from '../src/components/Text';
+import Button from '../src/components/Button';
+import { screenStyles, colors } from '../src/styles';
 
-const suggestions = ['Доп. баллы', 'Общага', 'Экзамены'];
+const apiBaseUrl = process.env.EXPO_PUBLIC_MENTOR_API_URL?.replace(/\/$/, '');
+const suggestions = ['Как собрать портфолио?', 'Какие есть творческие вузы?', 'Как подготовиться к экзаменам?'];
+const welcomeMessage = {
+  id: 'welcome',
+  role: 'assistant',
+  content: 'Привет! Я помогу разобраться с поступлением в творческий вуз: выбрать направление, подготовить портфолио и составить план. Расскажи, что тебе интересно и где ты сейчас учишься.',
+};
 
 export default function Mentor() {
   const [message, setMessage] = useState('');
-  const [sentMessages, setSentMessages] = useState(/** @type {string[]} */ ([]));
+  const [messages, setMessages] = useState([welcomeMessage]);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const historyRef = useRef(null);
 
-  const sendMessage = (value = message) => {
-    const next = value.trim();
-    if (!next) return;
-    setSentMessages((items) => [...items, next]);
+  const sendMessage = async (value = message) => {
+    const content = value.trim();
+    if (!content || sending) return;
+    if (!apiBaseUrl) {
+      setError('Не задан адрес сервера. Настрой EXPO_PUBLIC_MENTOR_API_URL в .env и перезапусти Expo.');
+      return;
+    }
+
+    const userMessage = { id: `${Date.now()}-user`, role: 'user', content };
+    const conversation = [...messages, userMessage];
+    setMessages(conversation);
     setMessage('');
+    setError('');
+    setSending(true);
+
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: conversation
+            .filter((item) => item.role === 'user' || item.role === 'assistant')
+            .slice(-16)
+            .map(({ role, content: messageContent }) => ({ role, content: messageContent })),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Сервер не смог ответить.');
+      if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('Ментор вернул пустой ответ. Попробуй ещё раз.');
+      setMessages((current) => [...current, { id: `${Date.now()}-assistant`, role: 'assistant', content: data.reply.trim() }]);
+    } catch (requestError) {
+      setError(requestError.message || 'Не удалось подключиться к серверу ментора.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
+    <SafeAreaView edges={['top', 'bottom']} style={screenStyles.mentor.screen}>
       <StatusBar style="light" />
-      <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={styles.header}>
-          <View style={styles.sparkle}><Text style={styles.sparkleText}>✦</Text></View>
-          <View>
-            <Text style={styles.title}>ИИ-Ментор</Text>
-            <Text style={styles.provider}>GigaChat</Text>
+      <KeyboardAvoidingView style={screenStyles.mentor.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={screenStyles.mentor.header}>
+          <View style={screenStyles.mentor.sparkle}><Text style={screenStyles.mentor.sparkleText}>✦</Text></View>
+          <View style={screenStyles.mentor.headerCopy}>
+            <Text style={screenStyles.mentor.title}>ИИ-Ментор</Text>
+            <Text style={screenStyles.mentor.provider}>GigaChat · поступление и портфолио</Text>
           </View>
         </View>
 
-        <ScrollView style={styles.history} contentContainerStyle={styles.historyContent} showsVerticalScrollIndicator={false}>
-          <Text style={styles.timestamp}>СЕГОДНЯ, 9:27</Text>
-          <View style={styles.userMessage}>
-            <Text style={styles.userMessageText}>Что добавить в портфолио{ '\n' }на графический дизайн?</Text>
-          </View>
-          <View style={styles.answerCard}>
-            <Text style={styles.answerEyebrow}>АРТЕФАКТ / ИИ</Text>
-            <Text style={styles.answerTitle}>Покажи не только результат,{ '\n' }но и то, как ты мыслишь.</Text>
-            <Advice number="01">8–12 лучших работ: плакаты,{ '\n' }айдентика, типографика.</Advice>
-            <Advice number="02">2–3 проекта с процессом:{ '\n' }эскизы → поиск → решение.</Advice>
-            <Advice number="03">Личный проект — то,{ '\n' }что по-настоящему твое.</Advice>
-            <Text style={styles.disclaimer}>Сверь требования на сайте вуза —{ '\n' }они могут отличаться.</Text>
-          </View>
-          {sentMessages.map((item, index) => (
-            <View key={`${index}-${item}`} style={styles.userMessage}>
-              <Text style={styles.userMessageText}>{item}</Text>
+        <ScrollView
+          ref={historyRef}
+          style={screenStyles.mentor.history}
+          contentContainerStyle={screenStyles.mentor.historyContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={() => historyRef.current?.scrollToEnd({ animated: true })}
+        >
+          {messages.map((item) => (
+            <View key={item.id} style={item.role === 'user' ? screenStyles.mentor.userMessage : screenStyles.mentor.answerCard}>
+              {item.role === 'assistant' && <Text style={screenStyles.mentor.answerEyebrow}>АРТЕФАКТ / GIGACHAT</Text>}
+              <Text selectable style={item.role === 'user' ? screenStyles.mentor.userMessageText : screenStyles.mentor.answerText}>{item.content}</Text>
             </View>
           ))}
+          {sending && (
+            <View style={screenStyles.mentor.typingBubble}>
+              <ActivityIndicator size="small" color={colors.accent} />
+              <Text style={screenStyles.mentor.typingText}>Ментор готовит ответ…</Text>
+            </View>
+          )}
         </ScrollView>
 
-        <View style={styles.composer}>
-          <View style={styles.suggestions}>
+        <View style={screenStyles.mentor.composer}>
+          {!apiBaseUrl && (
+            <Text style={screenStyles.mentor.setupHint}>Для чата запусти API-сервер и укажи его адрес в .env.</Text>
+          )}
+          {!!error && <Text accessibilityRole="alert" style={screenStyles.mentor.error}>{error}</Text>}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={screenStyles.mentor.suggestions}>
             {suggestions.map((item) => (
-              <Pressable key={item} onPress={() => setMessage(item)} style={styles.suggestion}>
-                <Text style={styles.suggestionText}>{item}</Text>
+              <Pressable key={item} disabled={sending} onPress={() => sendMessage(item)} style={screenStyles.mentor.suggestion}>
+                <Text style={screenStyles.mentor.suggestionText}>{item}</Text>
               </Pressable>
             ))}
-          </View>
-          <View style={styles.inputRow}>
+          </ScrollView>
+          <View style={screenStyles.mentor.inputRow}>
             <TextInput
               accessibilityLabel="Сообщение ИИ-ментору"
               value={message}
               onChangeText={setMessage}
               placeholder="Спроси о поступлении..."
-              placeholderTextColor="#a1a1aa"
+              placeholderTextColor={colors.muted}
               returnKeyType="send"
               onSubmitEditing={() => sendMessage()}
-              style={styles.input}
+              editable={!sending}
+              maxLength={2000}
+              style={screenStyles.mentor.input}
             />
-            <Pressable accessibilityRole="button" accessibilityLabel="Отправить сообщение" onPress={() => sendMessage()} style={styles.sendButton}>
-              <Text style={styles.sendArrow}>↑</Text>
-            </Pressable>
+            <Button
+              variant="icon"
+              accessibilityLabel="Отправить сообщение"
+              disabled={sending || !message.trim()}
+              onPress={() => sendMessage()}
+              style={!message.trim() || sending ? screenStyles.button.disabled : undefined}
+            >
+              {sending ? <ActivityIndicator size="small" color={colors.background} /> : <Text style={screenStyles.mentor.sendArrow}>↑</Text>}
+            </Button>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -78,42 +134,3 @@ export default function Mentor() {
     </SafeAreaView>
   );
 }
-
-function Advice({ number, children }) {
-  return (
-    <View style={styles.adviceRow}>
-      <Text style={styles.adviceNumber}>{number}</Text>
-      <Text style={styles.adviceText}>{children}</Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#121214' },
-  body: { flex: 1, paddingTop: 12, paddingHorizontal: 20, paddingBottom: 18 },
-  header: { height: 52, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 },
-  sparkle: { height: 44, width: 44, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1f63d7' },
-  sparkleText: { color: '#fff', fontSize: 28, lineHeight: 36 },
-  title: { color: '#fff', fontSize: 21, lineHeight: 27, fontWeight: '700' },
-  provider: { color: '#7ae4ff', fontSize: 10, lineHeight: 13, marginTop: 2 },
-  history: { flex: 1 },
-  historyContent: { gap: 18, paddingBottom: 16 },
-  timestamp: { color: '#a1a1aa', fontSize: 9, lineHeight: 12, textAlign: 'center' },
-  userMessage: { alignSelf: 'flex-end', width: '83%', backgroundColor: '#1f63d7', padding: 16, borderTopLeftRadius: 8, borderTopRightRadius: 8, borderBottomLeftRadius: 8 },
-  userMessageText: { color: '#fff', fontSize: 14, lineHeight: 18 },
-  answerCard: { width: '94%', backgroundColor: '#1e1e24', borderColor: '#2e2e36', borderWidth: 1, borderRadius: 8, padding: 16, gap: 14 },
-  answerEyebrow: { color: '#7ae4ff', fontSize: 10, lineHeight: 13 },
-  answerTitle: { color: '#fff', fontSize: 15, lineHeight: 19, fontWeight: '700' },
-  adviceRow: { flexDirection: 'row', gap: 10 },
-  adviceNumber: { color: '#7ae4ff', fontSize: 11, lineHeight: 14 },
-  adviceText: { color: '#fff', fontSize: 12, lineHeight: 15, flex: 1 },
-  disclaimer: { color: '#a1a1aa', fontSize: 11, lineHeight: 14 },
-  composer: { gap: 12, paddingTop: 10 },
-  suggestions: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  suggestion: { height: 32, flex: 1, borderColor: '#2e2e36', borderWidth: 1, borderRadius: 8, backgroundColor: '#1e1e24', alignItems: 'center', justifyContent: 'center' },
-  suggestionText: { color: '#fff', fontSize: 11 },
-  inputRow: { flexDirection: 'row', gap: 10 },
-  input: { flex: 1, minHeight: 52, paddingHorizontal: 14, borderRadius: 8, borderColor: '#2e2e36', borderWidth: 1, backgroundColor: '#1e1e24', color: '#fff', fontSize: 13 },
-  sendButton: { width: 52, height: 52, backgroundColor: '#7ae4ff', borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  sendArrow: { color: '#121214', fontSize: 27, fontWeight: '700', lineHeight: 32 },
-});
