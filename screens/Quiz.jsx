@@ -1,29 +1,11 @@
 import React, { useState } from 'react';
 import { router } from 'expo-router';
-import { 
-  StyleSheet, 
-  Text, 
-  View, 
-  SafeAreaView, 
-  TouchableOpacity, 
-  Dimensions
-} from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-
-const { width } = Dimensions.get('window');
-
-// Цвета из макета
-const COLORS = {
-  background: '#0d0f12',
-  cardBg: '#15181e',
-  cardActiveBg: '#101d2d',
-  primary: '#6bcbf9', // Голубой
-  textMain: '#ffffff',
-  textSecondary: '#7d8590',
-  textDark: '#1c1c1c', // Для текста на кнопке
-  borderColor: '#23262d',
-  activeBorder: '#6bcbf9',
-};
+import Text from '../src/components/Text';
+import Button from '../src/components/Button';
+import { screenStyles } from '../src/styles';
 
 const INTERESTS = [
   {
@@ -52,68 +34,68 @@ export default function Quiz() {
   const [selectedId, setSelectedId] = useState('02'); // По умолчанию выбрано "Камера"
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['top', 'bottom']} style={screenStyles.quiz.container}>
       <StatusBar style="light" />
-      
-      <View style={styles.content}>
-        
+
+      <View style={screenStyles.quiz.content}>
+
         {/* --- HEADER --- */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+        <View style={screenStyles.quiz.header}>
+          <TouchableOpacity style={screenStyles.quiz.backButton} onPress={() => router.back()}>
             {/* Рисуем стрелку влево через символ */}
-            <Text style={styles.backArrow}>←</Text> 
-            <Text style={styles.backText}>НАЗАД</Text>
+            <Text style={screenStyles.quiz.backArrow}>←</Text>
+            <Text style={screenStyles.quiz.backText}>НАЗАД</Text>
           </TouchableOpacity>
-          <Text style={styles.headerStep}>01/03</Text>
+          <Text style={screenStyles.quiz.headerStep}>01/03</Text>
         </View>
 
         {/* --- PROGRESS BAR --- */}
-        <View style={styles.progressBarBg}>
-          <View style={styles.progressBarFill} />
+        <View style={screenStyles.quiz.progressBarBg}>
+          <View style={screenStyles.quiz.progressBarFill} />
         </View>
 
         {/* --- TITLES --- */}
-        <View style={styles.titleSection}>
-          <Text style={styles.label}>ЗНАКОМИМСЯ С ТОБОЙ</Text>
-          <Text style={styles.mainTitle}>ЧТО ТЕБЕ{'\n'}БЛИЖЕ?</Text>
-          <Text style={styles.subTitle}>Выбери то, от чего загораются глаза.</Text>
+        <View style={screenStyles.quiz.titleSection}>
+          <Text style={screenStyles.quiz.label}>ЗНАКОМИМСЯ С ТОБОЙ</Text>
+          <Text style={screenStyles.quiz.mainTitle}>ЧТО ТЕБЕ{'\n'}БЛИЖЕ?</Text>
+          <Text style={screenStyles.quiz.subTitle}>Выбери то, от чего загораются глаза.</Text>
         </View>
 
         {/* --- GRID --- */}
-        <View style={styles.grid}>
+        <View style={screenStyles.quiz.grid}>
           {INTERESTS.map((item) => {
             const isSelected = selectedId === item.id;
-            
+
             return (
               <TouchableOpacity
                 key={item.id}
                 activeOpacity={0.8}
                 onPress={() => setSelectedId(item.id)}
                 style={[
-                  styles.card,
-                  isSelected && styles.cardActive
+                  screenStyles.quiz.card,
+                  isSelected && screenStyles.quiz.cardActive
                 ]}
               >
                 {/* Номер */}
                 <Text style={[
-                  styles.cardNumber, 
-                  isSelected && styles.cardNumberActive
+                  screenStyles.quiz.cardNumber,
+                  isSelected && screenStyles.quiz.cardNumberActive
                 ]}>
                   {item.id}
                 </Text>
 
                 {/* Заголовок */}
-                <Text style={styles.cardTitle}>{item.title}</Text>
+                <Text style={screenStyles.quiz.cardTitle}>{item.title}</Text>
 
                 {/* Подзаголовок (внизу) */}
-                <View style={styles.cardFooter}>
-                   <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
+                <View style={screenStyles.quiz.cardFooter}>
+                   <Text style={screenStyles.quiz.cardSubtitle}>{item.subtitle}</Text>
                 </View>
 
                 {/* Галочка для активного состояния (Рисуем через View и Text) */}
                 {isSelected && (
-                  <View style={styles.checkIcon}>
-                    <Text style={styles.checkText}>✓</Text>
+                  <View style={screenStyles.quiz.checkIcon}>
+                    <Text style={screenStyles.quiz.checkText}>✓</Text>
                   </View>
                 )}
               </TouchableOpacity>
@@ -122,185 +104,16 @@ export default function Quiz() {
         </View>
 
         {/* --- SPACER --- */}
-        <View style={{ flex: 1 }} />
+        <View style={screenStyles.quiz.spacer} />
 
         {/* --- BOTTOM BUTTON --- */}
-        <TouchableOpacity style={styles.nextButton} onPress={() => router.push('/programs')}>
-          <Text style={styles.nextButtonText}>ДАЛЕЕ</Text>
+        <Button onPress={() => router.push('/programs')} style={screenStyles.quiz.nextButton}>
+          <Text style={screenStyles.quiz.nextButtonText}>ДАЛЕЕ</Text>
           {/* Рисуем стрелку вправо через символ */}
-          <Text style={styles.nextButtonArrow}>→</Text>
-        </TouchableOpacity>
+          <Text style={screenStyles.quiz.nextButtonArrow}>→</Text>
+        </Button>
 
       </View>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 20,
-  },
-  
-  // Header
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backArrow: {
-    color: COLORS.primary,
-    fontSize: 18,
-    marginRight: 6,
-    marginTop: -2, // Небольшая коррекция для выравнивания
-  },
-  backText: {
-    color: COLORS.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
-    letterSpacing: 0.5,
-  },
-  headerStep: {
-    color: COLORS.primary,
-    fontSize: 12,
-    fontWeight: '500',
-  },
-
-  // Progress Bar
-  progressBarBg: {
-    height: 2,
-    backgroundColor: '#23262d',
-    borderRadius: 1,
-    marginBottom: 40,
-    width: '100%',
-  },
-  progressBarFill: {
-    height: 2,
-    width: '35%',
-    backgroundColor: COLORS.primary,
-    borderRadius: 1,
-  },
-
-  // Titles
-  titleSection: {
-    marginBottom: 30,
-  },
-  label: {
-    color: COLORS.textSecondary,
-    fontSize: 10,
-    fontWeight: '600',
-    letterSpacing: 1,
-    marginBottom: 10,
-  },
-  mainTitle: {
-    color: COLORS.textMain,
-    fontSize: 38,
-    fontWeight: '800',
-    lineHeight: 42,
-    marginBottom: 15,
-    textTransform: 'uppercase',
-  },
-  subTitle: {
-    color: COLORS.textSecondary,
-    fontSize: 14,
-    fontWeight: '400',
-    lineHeight: 20,
-  },
-
-  // Grid
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: 12, 
-  },
-  card: {
-    width: (width - 40 - 12) / 2, 
-    height: 160,
-    backgroundColor: COLORS.cardBg,
-    borderRadius: 8,
-    padding: 15,
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: 'transparent',
-    marginBottom: 12,
-  },
-  cardActive: {
-    backgroundColor: COLORS.cardActiveBg,
-    borderColor: COLORS.activeBorder,
-    borderWidth: 1,
-  },
-  cardNumber: {
-    color: COLORS.primary,
-    fontSize: 20,
-    fontWeight: '500',
-    marginBottom: 8,
-    opacity: 0.8,
-  },
-  cardNumberActive: {
-    opacity: 1,
-  },
-  cardTitle: {
-    color: COLORS.textMain,
-    fontSize: 18,
-    fontWeight: '700',
-    marginBottom: 4,
-  },
-  cardFooter: {
-    marginTop: 'auto',
-  },
-  cardSubtitle: {
-    color: COLORS.textSecondary,
-    fontSize: 11,
-    fontWeight: '400',
-  },
-  
-  // Рисуем галочку вручную
-  checkIcon: {
-    position: 'absolute',
-    top: 15,
-    right: 15,
-  },
-  checkText: {
-    color: COLORS.primary,
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-
-  // Bottom Button
-  nextButton: {
-    backgroundColor: COLORS.primary,
-    height: 56,
-    borderRadius: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 20,
-    bottom:40,
-
-  },
-  nextButtonText: {
-    color: COLORS.textDark,
-    fontSize: 16,
-    fontWeight: '700',
-    marginRight: 8,
-    textTransform: 'uppercase',
-  },
-  nextButtonArrow: {
-    color: COLORS.textDark,
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginTop: -2,
-  },
-});

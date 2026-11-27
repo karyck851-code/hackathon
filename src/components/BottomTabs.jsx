@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { SvgXml } from 'react-native-svg';
 import {
@@ -9,6 +9,8 @@ import {
   svgProgramsInactiveIcon,
   svgProgramsIcon,
 } from '../../assets/figma/illustrations';
+import Text from './Text';
+import { screenStyles } from '../styles';
 
 const tabs = [
   { key: 'programs', label: 'Программы', route: '/programs', icon: svgProgramsInactiveIcon, activeIcon: svgProgramsIcon },
@@ -18,7 +20,7 @@ const tabs = [
 
 export default function BottomTabs({ active }) {
   return (
-    <View style={styles.bar}>
+    <View style={screenStyles.bottomTabs.bar}>
       {tabs.map((tab) => {
         const selected = tab.key === active;
         return (
@@ -28,32 +30,15 @@ export default function BottomTabs({ active }) {
             accessibilityState={{ selected }}
             accessibilityLabel={tab.label}
             onPress={() => router.replace(tab.route)}
-            style={styles.tab}
+            style={screenStyles.bottomTabs.tab}
           >
-            <View style={styles.iconSlot}>
+            <View style={screenStyles.bottomTabs.iconSlot}>
               <SvgXml xml={selected ? tab.activeIcon || tab.icon : tab.icon} />
             </View>
-            <Text style={[styles.label, selected && styles.selectedLabel]}>{tab.label}</Text>
+            <Text style={[screenStyles.bottomTabs.label, selected && screenStyles.bottomTabs.selectedLabel]}>{tab.label}</Text>
           </Pressable>
         );
       })}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  bar: {
-    height: 70,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    borderTopWidth: 1,
-    borderTopColor: '#2e2e36',
-    backgroundColor: '#121214',
-    paddingHorizontal: 12,
-  },
-  tab: { flex: 1, height: 54, alignItems: 'center', justifyContent: 'center', gap: 5 },
-  iconSlot: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
-  label: { color: '#a1a1aa', fontSize: 10, lineHeight: 14 },
-  selectedLabel: { color: '#7ae4ff', fontWeight: '700' },
-});
