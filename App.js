@@ -10,7 +10,7 @@ export default function App() {
 			flex:1,
 		}}>
 
-      		<Quiz/>
+      		<Auth />
 
     	</View>
 
